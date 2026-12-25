@@ -13,8 +13,6 @@ on:
         description: 'Version code'
         required: false
         default: '1'
-  release:
-    types: [created]
 
 env:
   FLUTTER_VERSION: '3.24.5'
@@ -44,21 +42,21 @@ jobs:
       - name: Verify Flutter
         run: |
           flutter --version
-          flutter doctor -v
 
-      - name: Setup Android SDK
+      - name: Accept Android licenses
         run: |
-          yes | sdkmanager --licenses || true
-          sdkmanager "platform-tools" "platforms;android-34" "build-tools;34.0.0" "cmake;3.22.1" || true
+          echo "ANDROID_HOME=$ANDROID_HOME"
+          ls -la $ANDROID_HOME || true
+          yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses || true
 
       - name: Decode keystore
-        if: ${{ secrets.KEYSTORE_BASE64 != '' }}
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
         run: |
-          echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 -d > android/app/arch-release.jks
+          echo "$KEYSTORE_BASE64" | base64 -d > android/app/arch-release.jks
           ls -la android/app/arch-release.jks
 
       - name: Create key.properties
-        if: ${{ secrets.KEYSTORE_BASE64 != '' }}
         run: |
           cat > android/key.properties <<EOF
           storePassword=${{ secrets.KEYSTORE_PASSWORD }}
@@ -66,7 +64,6 @@ jobs:
           keyAlias=${{ secrets.KEY_ALIAS }}
           storeFile=arch-release.jks
           EOF
-          echo "--- key.properties ---"
           cat android/key.properties
 
       - name: Inject bot config
@@ -98,17 +95,11 @@ jobs:
           $ANDROID_HOME/build-tools/34.0.0/apksigner verify --verbose --print-certs $APK || true
           unzip -t $APK || true
 
-      - name: Rename APK
-        run: |
-          NAME="arch-qris-${{ github.event.inputs.version_name || '1.0.0' }}-${{ github.run_number }}.apk"
-          cp build/app/outputs/flutter-apk/app-release.apk $NAME
-          echo "APK_NAME=$NAME" >> $GITHUB_ENV
-
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
-          name: ${{ env.APK_NAME }}
-          path: ${{ env.APK_NAME }}
+          name: arch-qris-${{ github.run_number }}
+          path: build/app/outputs/flutter-apk/app-release.apk
           retention-days: 14
 
       - name: Upload build log on failure
@@ -117,7 +108,7 @@ jobs:
         with:
           name: build-log-${{ github.run_number }}
           path: |
-            build/
+            build/app/outputs/logs/
             android/app/build/outputs/logs/
           retention-days: 3
           if-no-files-found: ignore
