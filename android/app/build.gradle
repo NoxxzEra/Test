@@ -28,48 +28,32 @@ android {
         applicationId "com.arch.qris"
         minSdk 24
         targetSdk 34
+        versionCode 1
+        versionName "1.0.0"
         multiDexEnabled true
-        vectorDrawables.useSupportLibrary = false
     }
 
     signingConfigs {
         release {
             if (keystorePropertiesFile.exists()) {
-                keyAlias keystoreProperties['keyAlias']
-                keyPassword keystoreProperties['keyPassword']
-                storeFile file(keystoreProperties['storeFile'])
-                storePassword keystoreProperties['storePassword']
+                keyAlias keystoreProperties["keyAlias"]
+                keyPassword keystoreProperties["keyPassword"]
+                storeFile file(keystoreProperties["storeFile"])
+                storePassword keystoreProperties["storePassword"]
             }
             v1SigningEnabled true
             v2SigningEnabled true
-            v3SigningEnabled true
         }
     }
 
     buildTypes {
         release {
             signingConfig signingConfigs.release
-            minifyEnabled true
-            shrinkResources true
-            proguardFiles getDefaultProguardFile("proguard-android-optimize.txt"),
-                         "proguard-rules.pro"
-        }
-        debug {
             minifyEnabled false
             shrinkResources false
         }
-    }
-
-    packagingOptions {
-        resources {
-            excludes += [
-                'META-INF/*.kotlin_module',
-                'META-INF/DEPENDENCIES',
-                'META-INF/LICENSE',
-                'META-INF/LICENSE.txt',
-                'META-INF/NOTICE',
-                'META-INF/NOTICE.txt'
-            ]
+        debug {
+            minifyEnabled false
         }
     }
 }
