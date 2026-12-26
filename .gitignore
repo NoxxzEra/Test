@@ -1,4 +1,3 @@
-# Flutter
 .dart_tool/
 .packages
 build/
@@ -7,26 +6,19 @@ build/
 .pub-cache/
 .pub/
 *.iml
-
-# Android
 android/.gradle/
 android/local.properties
 android/key.properties
-android/app/arch-release.jks
 android/app/build/
 android/captures/
-
-# Keystore
 *.jks
 *.keystore
-
-# macOS
-.DS_Store
-
-# IDE
+*.b64
+keystore*
+*.zip
 .idea/
+.vscode/
 *.swp
-*.swoarch-release.jks
-keystore.b64
-*.jks
-*.keystore
+*.swo
+.DS_Store
+Thumbs.db
